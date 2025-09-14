@@ -1,0 +1,43 @@
+1. Router Configuration :
+
+enable
+configure terminal
+
+ip access-list extended ACL_DOCUMENT
+deny ip 192.168.20.0 0.0.0.255 192.168.10.125 0.0.0.3  
+deny ip 192.168.20.0 0.0.0.255 192.168.30.0 0.0.0.255 
+deny ip 192.168.20.0 0.0.0.255 192.168.40.0 0.0.0.255
+deny ip 192.168.20.0 0.0.0.255 192.168.60.0 0.0.0.255
+permit ip any any
+exit
+
+ip access-list extended ACL_MARKETING
+deny ip 192.168.30.0 0.0.0.255 192.168.10.125 0.0.0.3
+deny ip 192.168.30.0 0.0.0.255 192.168.20.0 0.0.0.255
+deny ip 192.168.30.0 0.0.0.255 192.168.40.0 0.0.0.255
+deny ip 192.168.30.0 0.0.0.255 192.168.60.0 0.0.0.255
+permit ip any any
+exit
+
+ip access-list extended ACL_OPERATIONS
+deny ip 192.168.40.0 0.0.0.255 192.168.10.125 0.0.0.3
+deny ip 192.168.40.0 0.0.0.255 192.168.20.0 0.0.0.255
+deny ip 192.168.40.0 0.0.0.255 192.168.30.0 0.0.0.255
+deny ip 192.168.40.0 0.0.0.255 192.168.60.0 0.0.0.255
+permit ip any any
+exit
+
+interface GigabitEthernet0/0.20
+ip access-group ACL_DOCUMENT in
+exit
+
+interface GigabitEthernet0/0.30
+ip access-group ACL_MARKETING in
+exit
+
+interface GigabitEthernet0/0.40
+ip access-group ACL_OPERATIONS in
+exit
+
+end
+copy running-config startup-config

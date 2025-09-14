@@ -1,0 +1,119 @@
+1. MainRouter Configuration :
+
+enable
+configure terminal
+hostname MainRouter
+
+no interface GigabitEthernet0/0.50
+no interface GigabitEthernet0/0.60
+
+interface GigabitEthernet0/2
+description Transit to SecondRouter
+ip address 172.16.0.1 255.255.255.252
+no shutdown
+exit
+
+ip route 192.168.50.0 255.255.255.0 172.16.0.2
+ip route 192.168.60.0 255.255.255.0 172.16.0.2
+
+ip access-list extended OLD_ISP_EGRESS_FILTER
+deny ip 192.168.50.0 0.0.0.255 any
+deny ip 192.168.60.0 0.0.0.255 any
+permit ip any any
+exit
+interface GigabitEthernet0/1
+description OLD ISP
+ip access-group OLD_ISP_EGRESS_FILTER out
+exit
+
+ip access-list extended OLD_ISP_INBOUND_PROTECT
+deny ip any 192.168.50.0 0.0.0.255
+deny ip any 192.168.60.0 0.0.0.255
+permit ip any any
+exit
+interface GigabitEthernet0/1
+ip access-group OLD_ISP_INBOUND_PROTECT in
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+2. SecondRouter Configuration : 
+
+enable
+configure terminal
+hostname SecondRouter
+
+interface GigabitEthernet0/2
+description Transit to MainRouter
+ip address 172.16.0.2 255.255.255.252
+no shutdown
+exit
+
+interface GigabitEthernet0/0
+no shutdown
+exit
+interface GigabitEthernet0/0.50
+encapsulation dot1Q 50
+description Gateway for VLAN 50 (Academic)
+ip address 192.168.50.1 255.255.255.0
+ip helper-address 172.16.0.1
+exit
+interface GigabitEthernet0/0.60
+encapsulation dot1Q 60
+description Gateway for VLAN 60 (Security / Emergency Response)
+ip address 192.168.60.1 255.255.255.0
+ip helper-address 172.16.0.1
+exit
+
+interface GigabitEthernet0/1
+description NEW ISP
+ip address 210.100.100.2 255.255.255.0
+no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 210.100.100.1
+
+ip route 192.168.10.0 255.255.255.0 172.16.0.1
+ip route 192.168.20.0 255.255.255.0 172.16.0.1
+ip route 192.168.30.0 255.255.255.0 172.16.0.1
+ip route 192.168.40.0 255.255.255.0 172.16.0.1
+
+ip access-list extended ACL_EMERGENCY_EGRESS
+remark Allow return TCP traffic to VLAN60
+permit tcp any 192.168.60.0 0.0.0.255 established
+remark Allow ping replies to VLAN60
+permit icmp any 192.168.60.0 0.0.0.255 echo-reply
+remark Allow VLAN60 to go out to anywhere
+permit ip 192.168.60.0 0.0.0.255 any
+remark Block anyone else from reaching VLAN60
+deny ip any 192.168.60.0 0.0.0.255
+remark Allow all other egress
+permit ip any any
+exit
+interface GigabitEthernet0/0.60
+ip access-group ACL_EMERGENCY_EGRESS out
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+3. SwitchCore Configuration : 
+
+enable
+configure terminal
+hostname SwitchCore
+
+interface Fa0/8
+switchport mode trunk
+switchport trunk allowed vlan 50,60
+exit
+
+end
+copy running-config startup-config

@@ -1,0 +1,298 @@
+1.SwitchCore Configuration : 
+
+enable
+configure terminal
+hostname SwitchCore
+
+vlan 10   
+name User
+vlan 20   
+name Document
+vlan 30   
+name Marketing
+vlan 40   
+name Operations
+vlan 50   
+name Academic
+vlan 60   
+name Security
+
+
+interface Fa0/1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+interface range Fa0/2-7
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+2. SwitchUserDep Configuration : 
+
+enable
+configure terminal
+hostname UserSwitch
+
+vlan 10
+name User
+
+interface range Fa0/1-3
+switchport mode access
+switchport access vlan 10
+exit
+
+interface Fa0/9
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+3. SwitchDocumentDep Configuration : 
+
+enable
+configure terminal
+hostname DocumentSwitch
+
+vlan 20
+name Document
+
+interface range fa0/1-3
+switchport mode access
+switchport access vlan 20
+exit
+
+interface fa0/9
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+4. SwitchMarketingDep Configuration : 
+
+enable
+configure terminal
+hostname MarketingSwitch
+
+vlan 30
+name Marketing
+
+interface range fa0/1-3
+switchport mode access
+switchport access vlan 30
+exit
+
+interface fa0/9
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+5. SwitchOperationsDep Configuration : 
+
+enable
+configure terminal
+hostname OperationsSwitch
+
+vlan 40
+name Operations
+
+interface range fa0/1-3
+switchport mode access
+switchport access vlan 40
+exit
+
+interface fa0/9
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+6. SwitchAcademicDep Configuration : 
+
+enable
+configure terminal
+hostname AcademicSwitch
+
+vlan 50
+name Academic
+
+interface range fa0/1-3
+switchport mode access
+switchport access vlan 50
+exit
+
+interface fa0/9
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+7. SwitchSecurityDep Configuration : 
+
+enable
+configure terminal
+hostname SecuritySwitch
+
+vlan 60
+name Security
+
+interface range fa0/1-3
+switchport mode access
+switchport access vlan 60
+exit
+
+interface fa0/9
+switchport trunk encapsulation dot1q
+switchport mode trunk
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+
+8. Router Configuration : 
+
+enable
+configure terminal
+hostname MainRouter
+
+interface GigabitEthernet0/0
+no shutdown
+exit
+
+interface GigabitEthernet0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+exit
+
+interface GigabitEthernet0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+exit
+
+interface GigabitEthernet0/0.30
+encapsulation dot1Q 30
+ip address 192.168.30.1 255.255.255.0
+exit
+
+interface GigabitEthernet0/0.40
+encapsulation dot1Q 40
+ip address 192.168.40.1 255.255.255.0
+exit
+
+interface GigabitEthernet0/0.50
+encapsulation dot1Q 50
+ip address 192.168.50.1 255.255.255.0
+exit
+
+interface GigabitEthernet0/0.60
+encapsulation dot1Q 60
+ip address 192.168.60.1 255.255.255.0
+exit
+
+interface GigabitEthernet0/1
+ip address 200.100.100.2 255.255.255.0
+no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 200.100.100.1
+
+ip dhcp excluded-address 192.168.10.1 192.168.10.127
+ip dhcp excluded-address 192.168.20.1 192.168.20.127
+ip dhcp excluded-address 192.168.30.1 192.168.30.127
+ip dhcp excluded-address 192.168.40.1 192.168.40.127
+ip dhcp excluded-address 192.168.50.1 192.168.50.127
+ip dhcp excluded-address 192.168.60.1 192.168.60.127
+
+ip dhcp pool VLAN10
+network 192.168.10.0 255.255.255.0
+default-router 192.168.10.1
+dns-server 8.8.8.8
+exit
+
+ip dhcp pool VLAN20
+network 192.168.20.0 255.255.255.0
+default-router 192.168.20.1
+dns-server 8.8.8.8
+exit
+
+ip dhcp pool VLAN30
+network 192.168.30.0 255.255.255.0
+default-router 192.168.30.1
+dns-server 8.8.8.8
+exit
+
+ip dhcp pool VLAN40
+network 192.168.40.0 255.255.255.0
+default-router 192.168.40.1
+dns-server 8.8.8.8
+exit
+
+ip dhcp pool VLAN50
+network 192.168.50.0 255.255.255.0
+default-router 192.168.50.1
+dns-server 8.8.8.8
+exit
+
+ip dhcp pool VLAN60
+network 192.168.60.0 255.255.255.0
+default-router 192.168.60.1
+dns-server 8.8.8.8
+exit
+
+end
+copy running-config startup-config
+
+
+
+
+
+

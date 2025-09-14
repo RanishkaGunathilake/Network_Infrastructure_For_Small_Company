@@ -1,0 +1,42 @@
+1. SwitchUserDep Configuration :
+
+enable
+configure terminal
+
+interface range fa0/4 - 6
+switchport mode access
+switchport access vlan 10
+exit
+
+end
+copy running-config startup-config 
+
+
+
+
+2. Router Configuration : 
+
+enable
+configure terminal
+
+ip access-list extended VLAN10_GUESTS
+permit ip 192.168.10.125 0.0.0.3 192.168.10.0 0.0.0.255
+deny ip 192.168.10.125 0.0.0.3 any
+permit ip any any
+exit
+
+ip access-list extended INTERNET_TO_VLAN10
+deny ip any 192.168.10.0 0.0.0.255
+permit ip any any
+exit
+
+interface GigabitEthernet0/0.10
+ip access-group VLAN10_GUESTS in
+exit
+
+interface GigabitEthernet0/1
+ip access-group INTERNET_TO_VLAN10 in
+exit
+
+end
+copy running-config startup-config
